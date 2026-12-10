@@ -31,4 +31,13 @@ function rangoDelMes(mes, anio) {
   return { inicio, fin: siguiente };
 }
 
-export { fechaDeHoy, sumarDias, rangoDelMes };
+/** Noches entre dos fechas 'AAAA-MM-DD' (de '2026-12-28' a '2027-01-10' son 13). */
+function nochesEntre(desde, hasta) {
+  const aUTC = (fecha) => {
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    return Date.UTC(anio, mes - 1, dia);
+  };
+  return Math.round((aUTC(hasta) - aUTC(desde)) / 86400000);
+}
+
+export { fechaDeHoy, sumarDias, rangoDelMes, nochesEntre };

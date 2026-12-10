@@ -52,12 +52,18 @@ function Monto({ rotulo, valor, color = 'text-slate-900' }) {
 const porcentajeCobrado = (cobrado, facturado) => (facturado > 0 ? Math.min(100, (cobrado / facturado) * 100) : 0);
 
 /**
- * Una reserva del mes: su total, lo cobrado (cada cobro con el día en que se
- * recibió, sea del mes que sea) y lo que falta. Tocándola se abre la reserva.
+ * Una reserva del mes: lo que factura en el mes, lo cobrado (cada cobro con el
+ * día en que se recibió y su monto completo) y lo que falta. Si la estadía
+ * cruza de mes, dice cuántas de sus noches caen en este y cuál es el total.
+ * Tocándola se abre la reserva.
  */
 function ReservaDelMes({ reserva }) {
   const navigate = useNavigate();
-  const { id, titular, fechaCheckIn, fechaCheckOut, estado, facturado, pendiente, cobros } = reserva;
+  const {
+    id, titular, fechaCheckIn, fechaCheckOut, estado, facturado, cobrado, pendiente, cobros,
+    nochesEnElMes, nochesTotales, totalReserva,
+  } = reserva;
+  const repartida = nochesEnElMes < nochesTotales;
 
   return (
     <li>
@@ -68,13 +74,18 @@ function ReservaDelMes({ reserva }) {
       >
         <div className="flex-1 min-w-0 space-y-1 text-sm">
           <div className="flex justify-between items-baseline gap-3">
-            <p className="font-semibold text-slate-900 truncate">{titular ?? 'Sin titular'}</p>
+            <p className="font-semibold text-slate-900 truncate capitalize">{titular ?? 'Sin titular'}</p>
             <p className="font-semibold text-slate-900 tabular-nums shrink-0">{formatearMonto(facturado)}</p>
           </div>
           <p className="text-slate-500">
             {formatearRango(fechaCheckIn, fechaCheckOut)}
             {estado === ESTADOS.CANCELADA && <span className="text-orange-700"> · Cancelada, se factura lo cobrado</span>}
           </p>
+          {repartida && (
+            <p className="text-blue-800 bg-blue-50 rounded-lg px-2 py-1">
+              {nochesEnElMes} de {nochesTotales} noches en este mes · total de la reserva {formatearMonto(totalReserva)}
+            </p>
+          )}
           {cobros.length > 0 && (
             <ul className="space-y-0.5">
               {cobros.map((cobro) => (
@@ -85,9 +96,15 @@ function ReservaDelMes({ reserva }) {
               ))}
             </ul>
           )}
+          {repartida && cobrado > 0 && (
+            <p className="flex justify-between gap-3 text-slate-600">
+              <span>De lo cobrado, parte de este mes</span>
+              <span className="tabular-nums shrink-0">{formatearMonto(cobrado)}</span>
+            </p>
+          )}
           {pendiente > 0 && (
             <p className="flex justify-between gap-3 text-amber-700">
-              <span>Falta cobrar</span>
+              <span>{repartida ? 'Falta cobrar, parte de este mes' : 'Falta cobrar'}</span>
               <span className="tabular-nums shrink-0">{formatearMonto(pendiente)}</span>
             </p>
           )}
@@ -113,7 +130,7 @@ function Informe({ datos }) {
           className="col-span-2"
           rotulo="Facturado del mes"
           valor={formatearMonto(facturadoDelMes)}
-          detalle={`${totalReservas} ${totalReservas === 1 ? 'reserva entra' : 'reservas entran'} este mes`}
+          detalle={`${totalReservas} ${totalReservas === 1 ? 'reserva' : 'reservas'} con noches en este mes`}
         />
         <Cifra rotulo="Ya cobrado" valor={formatearMonto(cobradoDelMes)} />
         <Cifra rotulo="Falta cobrar" valor={formatearMonto(pendienteDelMes)} />
@@ -173,8 +190,9 @@ function Informe({ datos }) {
               </div>
             </dl>
             <p className="text-sm text-slate-500">
-              Cada reserva suma su total en el mes en que entra. Lo que se cobró antes, como una seña,
-              queda anotado con el día en que se recibió, pero suma en el mes de la estadía.
+              Cada reserva suma en el mes de su estadía. Si la estadía cruza de mes, el total se
+              reparte según las noches que caen en cada uno. Lo que se cobró antes, como una seña,
+              queda anotado con el día en que se recibió, pero suma en los meses de la estadía.
             </p>
           </>
         )}

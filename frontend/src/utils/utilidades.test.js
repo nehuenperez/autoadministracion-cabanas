@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { aISO, deISO, sumarDias, diasEntre, formatearFecha, formatearRango, diasDelMes } from './fechas.js';
-import { parsearMonto, formatearMonto, formatearMientrasSeEscribe, calcularSena } from './montos.js';
+import { parsearMonto, formatearMonto, formatearMientrasSeEscribe } from './montos.js';
 import { titularDe, acompanantesDe, vinculosDe, totalCobrado, saldoPendiente } from './reservas.js';
 import { soloConDato } from './huespedes.js';
 
@@ -54,11 +54,6 @@ describe('montos', () => {
     assert.equal(formatearMonto(120000), '$120.000');
     assert.equal(formatearMientrasSeEscribe('120000'), '120.000');
     assert.equal(formatearMientrasSeEscribe('abc'), '');
-  });
-
-  it('calcula la seña como el backend', () => {
-    assert.equal(calcularSena(12345, 33), 4073.85);
-    assert.equal(calcularSena(100000, ''), 0);
   });
 });
 

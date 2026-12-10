@@ -5,34 +5,8 @@ import assert from 'node:assert/strict';
 // la configuración de la base.
 import './ayudas.js';
 
-import { calcularMontoSena, calcularEstadoActual } from '../src/services/reservas.service.js';
+import { calcularEstadoActual } from '../src/services/reservas.service.js';
 import { fechaDeHoy, sumarDias } from '../src/utils/fechas.js';
-
-describe('calcularMontoSena', () => {
-  it('calcula el porcentaje sobre el total', () => {
-    assert.equal(calcularMontoSena(100000, 30), 30000);
-  });
-
-  it('devuelve 0 si no se manda porcentaje (la seña es opcional)', () => {
-    assert.equal(calcularMontoSena(100000, undefined), 0);
-    assert.equal(calcularMontoSena(100000, 0), 0);
-    assert.equal(calcularMontoSena(100000, null), 0);
-  });
-
-  it('devuelve el total cuando la seña es del 100%', () => {
-    assert.equal(calcularMontoSena(85000, 100), 85000);
-  });
-
-  it('redondea a dos decimales', () => {
-    // 33% de 10.000 = 3.300 exacto; con un total quebrado aparece el redondeo
-    assert.equal(calcularMontoSena(12345, 33), 4073.85);
-  });
-
-  it('no arrastra errores de punto flotante', () => {
-    const resultado = calcularMontoSena(0.1 + 0.2, 100);
-    assert.equal(resultado, 0.3);
-  });
-});
 
 describe('calcularEstadoActual', () => {
   const diasDesdeHoy = (dias) => sumarDias(fechaDeHoy(), dias);

@@ -16,6 +16,12 @@ let cliente;
 let modelos;
 let migrar;
 
+/** La foto sin el porcentaje de seña, que la migración 0003 quita a propósito. */
+const sinPorcentaje = (foto) => ({
+  ...foto,
+  reservas: foto.reservas.map(({ porcentajeSena, ...resto }) => resto),
+});
+
 async function fotoDeLosDatos() {
   const foto = {};
   for (const tabla of TABLAS) {
@@ -28,11 +34,13 @@ before(async () => {
   modelos = await import('../src/models/index.js');
   ({ migrar } = await import('../src/config/migraciones.js'));
 
-  // Así se creó la base de producción: con sync, sin registro de migraciones
+  // Así se creó la base de producción: con sync, sin registro de migraciones,
+  // y con el porcentaje de seña que se usaba antes
   await modelos.sequelize.sync();
 
   cliente = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await cliente.connect();
+  await cliente.query(`ALTER TABLE reservas ADD COLUMN "porcentajeSena" DECIMAL(5, 2) NOT NULL DEFAULT 0`);
 
   await cliente.query(`
     INSERT INTO cabanas (nombre, capacidad, "createdAt", "updatedAt") VALUES
@@ -68,16 +76,18 @@ describe('Migraciones sobre una base existente con datos', () => {
   });
 
   it('registra las migraciones como aplicadas', () => {
-    assert.deepEqual(aplicadas, ['0001-esquema-inicial.js', '0002-mensajes.js']);
+    assert.deepEqual(aplicadas, ['0001-esquema-inicial.js', '0002-mensajes.js', '0003-sena-libre.js']);
   });
 
-  it('no cambia ningún dato de ninguna tabla', async () => {
-    assert.deepEqual(await fotoDeLosDatos(), antes);
+  it('no cambia ningún dato: solo quita el porcentaje de seña y deja el monto', async () => {
+    assert.deepEqual(await fotoDeLosDatos(), sinPorcentaje(antes));
+    const { rows } = await cliente.query('SELECT "montoSena" FROM reservas ORDER BY id');
+    assert.deepEqual(rows.map((r) => Number(r.montoSena)), [45000, 0]);
   });
 
   it('no vuelve a correr lo que ya aplicó', async () => {
     assert.deepEqual(await migrar(), []);
-    assert.deepEqual(await fotoDeLosDatos(), antes);
+    assert.deepEqual(await fotoDeLosDatos(), sinPorcentaje(antes));
   });
 
   it('la app sigue leyendo las reservas con sus huéspedes y cobros', async () => {

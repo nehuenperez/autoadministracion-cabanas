@@ -20,13 +20,8 @@ const Reserva = sequelize.define('Reserva', {
     type: DataTypes.DECIMAL(10, 2), // hasta 99,999,999.99 - evita errores de redondeo de los floats
     allowNull: false,
   },
-  porcentajeSena: {
-    type: DataTypes.DECIMAL(5, 2), // ej: 30.00 significa 30%
-    allowNull: false,
-    defaultValue: 0,
-  },
   montoSena: {
-    type: DataTypes.DECIMAL(10, 2), // se calcula en el backend a partir del porcentaje, nunca lo manda el frontend
+    type: DataTypes.DECIMAL(10, 2), // opcional: el monto que se pidió de seña, lo carga quien hace la reserva
     allowNull: false,
     defaultValue: 0,
   },

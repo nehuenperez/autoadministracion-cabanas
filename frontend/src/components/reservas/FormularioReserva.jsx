@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { formatearDiaCorto, formatearNoches } from '../../utils/fechas.js';
-import { calcularSena, formatearMonto, parsearMonto } from '../../utils/montos.js';
-import { claseDeCampo } from '../../utils/estilos.js';
+import { parsearMonto } from '../../utils/montos.js';
 import Campo from '../comunes/Campo.jsx';
 import CampoMonto from '../comunes/CampoMonto.jsx';
 import ControlSegmentado from '../comunes/ControlSegmentado.jsx';
@@ -25,7 +24,7 @@ function ResumenDeFechas({ checkIn, checkOut }) {
 }
 
 /**
- * Alta de reserva: cabaña, estadía, total y porcentaje de seña.
+ * Alta de reserva: cabaña, estadía, total y, si se pide, el monto de la seña.
  * `reservasActivas` son las Señadas y Pagadas: definen qué días están tomados.
  * `inicial` permite precargar cabaña e ingreso (cuando el cliente agrega días).
  */
@@ -35,13 +34,12 @@ export default function FormularioReserva({ cabanas, reservasActivas, inicial = 
     fechaCheckIn: inicial.fechaCheckIn || '',
     fechaCheckOut: '',
     montoTotal: '',
-    porcentajeSena: '',
+    montoSena: '',
   });
   const [errorLocal, setErrorLocal] = useState('');
 
   const actualizar = (cambios) => setForm((anterior) => ({ ...anterior, ...cambios }));
   const ocupadas = reservasActivas.filter((r) => Number(r.cabanaId) === Number(form.cabanaId));
-  const sena = calcularSena(parsearMonto(form.montoTotal), form.porcentajeSena);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -57,12 +55,16 @@ export default function FormularioReserva({ cabanas, reservasActivas, inicial = 
       setErrorLocal('Ingresá el total de la estadía.');
       return;
     }
+    if (parsearMonto(form.montoSena) > parsearMonto(form.montoTotal)) {
+      setErrorLocal('La seña no puede ser mayor al total de la estadía.');
+      return;
+    }
     onSubmit({
       cabanaId: Number(form.cabanaId),
       fechaCheckIn: form.fechaCheckIn,
       fechaCheckOut: form.fechaCheckOut,
       montoTotal: parsearMonto(form.montoTotal),
-      porcentajeSena: Number(form.porcentajeSena) || 0,
+      montoSena: parsearMonto(form.montoSena),
     });
   }
 
@@ -101,20 +103,8 @@ export default function FormularioReserva({ cabanas, reservasActivas, inicial = 
         <CampoMonto value={form.montoTotal} onChange={(montoTotal) => actualizar({ montoTotal })} required />
       </Campo>
 
-      <Campo
-        rotulo="Seña (%)"
-        ayuda={sena > 0 ? `Seña a cobrar: ${formatearMonto(sena)}` : 'Opcional. Dejalo vacío si no pedís seña.'}
-      >
-        <input
-          type="number"
-          inputMode="decimal"
-          min="0"
-          max="100"
-          step="1"
-          value={form.porcentajeSena}
-          onChange={(e) => actualizar({ porcentajeSena: e.target.value })}
-          className={claseDeCampo}
-        />
+      <Campo rotulo="Seña" ayuda="Opcional. Dejalo vacío si no pedís seña.">
+        <CampoMonto value={form.montoSena} onChange={(montoSena) => actualizar({ montoSena })} />
       </Campo>
 
       <Aviso>{errorLocal || error}</Aviso>

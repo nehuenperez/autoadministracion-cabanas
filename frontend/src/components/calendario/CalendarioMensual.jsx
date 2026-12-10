@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ESTADOS } from '../../utils/estados.js';
 import { BedDouble, LogIn, LogOut } from 'lucide-react';
 import { NOMBRES_MESES, deISO, diasDelMes, formatearDia, formatearRango, hoyISO } from '../../utils/fechas.js';
 import { semaforoDe, ESTILOS, REFERENCIAS } from '../../utils/semaforo.js';
@@ -30,7 +31,7 @@ function estadoDelDia(fecha, reservas) {
     const semaforo = semaforoDe(reserva);
 
     // El día de salida la cabaña ya queda libre para el que entra
-    if (tipo !== 'egreso' && reserva.estado !== 'Abortada') ocupacion = semaforo;
+    if (tipo !== 'egreso' && reserva.estado !== ESTADOS.CANCELADA) ocupacion = semaforo;
 
     movimientos.push({ reserva, tipo, semaforo });
   }
@@ -48,7 +49,7 @@ function GrillaDelMes({ anio, mes, reservas, diaSeleccionado, onSeleccionar }) {
         if (!fecha) return <div key={`vacio-${i}`} />;
 
         const { ocupacion, movimientos } = estadoDelDia(fecha, reservas);
-        const activos = movimientos.filter((m) => m.reserva.estado !== 'Abortada');
+        const activos = movimientos.filter((m) => m.reserva.estado !== ESTADOS.CANCELADA);
         const entra = activos.some((m) => m.tipo === 'ingreso');
         const sale = activos.some((m) => m.tipo === 'egreso');
         const estilo = ocupacion && ESTILOS[ocupacion.clave];

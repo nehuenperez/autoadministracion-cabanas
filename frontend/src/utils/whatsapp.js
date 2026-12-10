@@ -1,3 +1,6 @@
+import { formatearMonto } from './montos.js';
+import { NEGOCIO } from '../config/negocio.js';
+
 /**
  * wa.me necesita el número en formato internacional, sin "+" ni espacios:
  * para un celular argentino es 54 + 9 + característica + número, sin el 0
@@ -45,4 +48,38 @@ function armarLinkWhatsapp(telefono, mensaje) {
   return `https://wa.me/${numeroParaWhatsapp(telefono)}?text=${encodeURIComponent(mensaje)}`;
 }
 
-export { armarLinkWhatsapp, numeroParaWhatsapp };
+/** "javier" → "Javier", "MARÍA josé" → "María José" */
+const conMayuscula = (texto) =>
+  String(texto ?? '').trim().toLocaleLowerCase('es-AR').replace(/(^|\s)\p{L}/gu, (letra) => letra.toLocaleUpperCase('es-AR'));
+
+/**
+ * El mensaje previo a la llegada, dirigido al titular (`nombre`). Si no queda
+ * saldo, se omite ese renglón.
+ */
+function mensajeDeBienvenida({ nombre, cabana, saldo = 0 }) {
+  const saludo = conMayuscula(nombre);
+  return [
+    `Hola${saludo ? ` ${saludo}` : ''} 😊`,
+    `¡Los esperamos pronto en ${NEGOCIO.nombre} 🌿!`,
+    `Les recordamos algunos detalles previos a su llegada${cabana ? `: reserva por cabaña ${cabana}` : ':'}`,
+    saldo > 0 ? `💰 Saldo pendiente a abonar: ${formatearMonto(saldo)}` : null,
+    `🕒 Check-in: a partir de las ${NEGOCIO.horaCheckIn} hs`,
+    '⏰ Les pedimos que nos informen en el día de mañana si tienen un horario estimado de llegada para coordinar el ingreso.',
+    '🏊 Uso de pileta:',
+    'Recuerden traer sus toallones para el uso de la mini piscina climatizada.',
+    'Disponemos de alquiler con costo de batas para adultos.',
+    '',
+    'Recuerden enviarme los datos solicitados anteriormente en la confirmación, son necesarios para el check in.',
+    '',
+    'Envío ubicación en el próximo mensaje.',
+    '',
+    'Ante cualquier consulta, quedamos a disposición.',
+    '¡Buen viaje y los esperamos! ✨',
+    NEGOCIO.firma,
+    `${NEGOCIO.nombre} – ${NEGOCIO.localidad}`,
+  ]
+    .filter((renglon) => renglon !== null)
+    .join('\n');
+}
+
+export { armarLinkWhatsapp, numeroParaWhatsapp, mensajeDeBienvenida };

@@ -1,6 +1,7 @@
 import { Pago, Reserva } from '../models/index.js';
 import { fechaDeHoy } from '../utils/fechas.js';
 import { saldoPendiente } from '../utils/saldo.js';
+import { ESTADOS } from '../utils/estados.js';
 
 class PagoError extends Error {
   constructor(mensaje, status) {
@@ -10,7 +11,7 @@ class PagoError extends Error {
 }
 
 // Sólo estas dos dependen del saldo. Finalizada y Abortada no se tocan.
-const ESTADOS_SEGUN_SALDO = ['Señada', 'Pagada'];
+const ESTADOS_SEGUN_SALDO = [ESTADOS.SENADA, ESTADOS.PAGADA];
 
 /**
  * Deja el estado de la reserva acorde a su saldo: Pagada si no debe nada,
@@ -21,7 +22,7 @@ async function sincronizarEstadoConSaldo(reserva) {
   if (!ESTADOS_SEGUN_SALDO.includes(reserva.estado)) return;
 
   const saldoPendiente = await calcularSaldoPendiente(reserva.id);
-  const estado = saldoPendiente <= 0 ? 'Pagada' : 'Señada';
+  const estado = saldoPendiente <= 0 ? ESTADOS.PAGADA : ESTADOS.SENADA;
 
   if (reserva.estado !== estado) {
     await reserva.update({ estado });

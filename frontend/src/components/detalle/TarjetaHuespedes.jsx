@@ -15,8 +15,11 @@ function Dato({ icono: Icono, children }) {
   );
 }
 
-/** Responsable de la reserva: sus datos, su vehículo, las notas y cómo contactarlo. */
-export function TarjetaTitular({ titular, ocupado, onGuardar }) {
+/**
+ * Responsable de la reserva: sus datos, su vehículo, las notas y cómo
+ * contactarlo. `mensajeWhatsapp` es el texto que se abre ya escrito.
+ */
+export function TarjetaTitular({ titular, mensajeWhatsapp, ocupado, onGuardar }) {
   const [editando, setEditando] = useState(false);
 
   if (!titular) {
@@ -59,7 +62,7 @@ export function TarjetaTitular({ titular, ocupado, onGuardar }) {
               </a>
               <BotonWhatsapp
                 telefono={titular.telefono}
-                mensaje={`Hola, *${titular.nombre}* 😊\n¡Los esperamos pronto en Aroma del Potrero 🌿!\n\nLes recordamos algunos detalles previos a su llegada:\n...`}
+                mensaje={mensajeWhatsapp}
               />
             </div>
           )}

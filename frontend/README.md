@@ -45,7 +45,7 @@ El backend tiene que estar corriendo y hay que tener un usuario creado
 | `/reservas/nueva` | Alta de reserva |
 | `/reservas/:id` | Detalle: huéspedes, cobros y saldo. Desde acá se editan fechas y montos, se cargan los huéspedes y se contacta al titular por WhatsApp |
 | `/reservas-anteriores` | Historial |
-| `/estadisticas` | Ingresos y ocupación por mes |
+| `/estadisticas` | Informes del mes: facturado, cobrado y pendiente, total y por cabaña |
 
 Todas menos `/login` están detrás de `RutaProtegida`.
 
@@ -60,6 +60,7 @@ src/
 │   ├── calendario/ resumen del día, calendario por cabaña y agenda
 │   ├── detalle/    las tarjetas del detalle de una reserva
 │   └── reservas/   formulario de alta, selector de fechas, carga rápida y manual de huéspedes
+├── config/         negocio.js: nombre, localidad, firma y horario de check-in
 ├── hooks/          useAuth, useDatos (carga de datos de una pantalla)
 ├── services/       llamadas a la API, una por endpoint
 └── utils/          lógica pura y con tests: semáforo, agenda, fechas, montos,
@@ -122,6 +123,10 @@ sin confirmar.
 Los teléfonos se guardan como los escribió el huésped. Para abrir el chat,
 [`utils/whatsapp.js`](src/utils/whatsapp.js) los convierte al formato internacional
 que exige `wa.me` (`549` + característica + número, sin el 0 ni el 15).
+
+El chat se abre con el mensaje previo a la llegada ya escrito (`mensajeDeBienvenida`):
+saluda al titular y lleva la cabaña, el saldo pendiente y los datos del complejo de
+[`config/negocio.js`](src/config/negocio.js).
 
 ## Notas
 

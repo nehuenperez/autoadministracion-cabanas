@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { armarLinkWhatsapp, numeroParaWhatsapp } from './whatsapp.js';
+import { armarLinkWhatsapp, numeroParaWhatsapp, mensajeDeBienvenida } from './whatsapp.js';
 
 describe('numeroParaWhatsapp', () => {
   const casos = [
@@ -33,5 +33,42 @@ describe('numeroParaWhatsapp', () => {
 describe('armarLinkWhatsapp', () => {
   it('arma el link con el número internacional y el mensaje codificado', () => {
     assert.equal(armarLinkWhatsapp('266 4555666', 'Hola Norma 😊'), 'https://wa.me/5492664555666?text=Hola%20Norma%20%F0%9F%98%8A');
+  });
+});
+
+describe('mensajeDeBienvenida', () => {
+  it('saluda al titular, nombra la cabaña y el saldo', () => {
+    const mensaje = mensajeDeBienvenida({ nombre: 'javier', cabana: 'Estudio', saldo: 300000 });
+    assert.equal(mensaje, [
+      'Hola Javier 😊',
+      '¡Los esperamos pronto en Aroma del Potrero 🌿!',
+      'Les recordamos algunos detalles previos a su llegada: reserva por cabaña Estudio',
+      '💰 Saldo pendiente a abonar: $300.000',
+      '🕒 Check-in: a partir de las 14:00 hs',
+      '⏰ Les pedimos que nos informen en el día de mañana si tienen un horario estimado de llegada para coordinar el ingreso.',
+      '🏊 Uso de pileta:',
+      'Recuerden traer sus toallones para el uso de la mini piscina climatizada.',
+      'Disponemos de alquiler con costo de batas para adultos.',
+      '',
+      'Recuerden enviarme los datos solicitados anteriormente en la confirmación, son necesarios para el check in.',
+      '',
+      'Envío ubicación en el próximo mensaje.',
+      '',
+      'Ante cualquier consulta, quedamos a disposición.',
+      '¡Buen viaje y los esperamos! ✨',
+      'Natalia',
+      'Aroma del Potrero – Potrero de los Funes',
+    ].join('\n'));
+  });
+
+  it('un nombre compuesto sale con mayúscula en cada palabra', () => {
+    const mensaje = mensajeDeBienvenida({ nombre: 'MARÍA josé', cabana: 'Estudio', saldo: 1 });
+    assert.ok(mensaje.startsWith('Hola María José 😊\n'));
+  });
+
+  it('sin saldo pendiente no menciona el saldo', () => {
+    const mensaje = mensajeDeBienvenida({ nombre: 'Javier', cabana: 'Estudio', saldo: 0 });
+    assert.ok(mensaje.startsWith('Hola Javier 😊\n'));
+    assert.ok(!mensaje.includes('Saldo pendiente'));
   });
 });

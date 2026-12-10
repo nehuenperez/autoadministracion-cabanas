@@ -44,8 +44,8 @@ del DNI, e interpreta el mensaje del huésped para cargar todos sus datos de una
 - **Cobros parciales** en efectivo o transferencia, con el saldo al día y cambio de
   estado automático.
 - **Contacto por WhatsApp** con el titular, con un mensaje ya escrito.
-- **Historial** de reservas finalizadas y canceladas, e **informes mensuales** de caja,
-  ocupación y rendimiento por cabaña.
+- **Historial** de reservas finalizadas y canceladas, e **informes mensuales** de
+  facturación (cobrado y pendiente), ocupación y rendimiento por cabaña.
 
 ---
 
@@ -125,9 +125,23 @@ Una reserva pertenece a una cabaña y tiene exactamente un titular más los acom
 que hagan falta. Los pagos son parciales: la suma define si la reserva está señada o
 saldada.
 
+- **Cabana**: `nombre`, `capacidad`
+- **Huesped**: `nombre`, `apellido`, `dni` (único), `cuil`, `telefono`, `direccion`, `vehiculoModelo`, `vehiculoPatente`, `notasComportamiento`
+- **Reserva**: `cabanaId`, `fechaCheckIn`, `fechaCheckOut`, `montoTotal`, `porcentajeSena`, `montoSena`, `estado`
+- **ReservaHuesped**: vincula reservas con huéspedes, con `rol` (titular / acompañante)
+- **Pago**: `reservaId`, `monto`, `fecha`, `metodoPago`
+- **Usuario**: `nombreUsuario`, `passwordHash`
+
+**Estados de una reserva.** `Señada` → `Pagada` → `Finalizada`, o `Abortada` (en la
+pantalla, "Cancelada"). En el código se usan siempre las constantes de
+`utils/estados.js` (hay una en el backend y otra en el frontend), nunca el texto suelto.
+
 ---
 
 ## Reglas de negocio
+
+Este es el único lugar donde están escritas; los README del backend y del frontend
+enlazan acá.
 
 **Disponibilidad.** Una cabaña está ocupada si existe una reserva `Señada` o `Pagada`
 que se solape con el período pedido:
@@ -150,9 +164,26 @@ solapamiento. Es la situación más común en temporada alta y está cubierta po
 | ⚪ Gris | Finalizada |
 | 🟠 Naranja | Cancelada |
 
+**Seña.** Es opcional. `montoSena = montoTotal × porcentajeSena / 100`, calculada siempre
+en el backend: el frontend nunca la manda.
+
+**Estados automáticos.** Una reserva pasa a `Pagada` cuando la suma de los cobros alcanza
+el total (y vuelve a `Señada` si se borra un cobro), y a `Finalizada` cuando ya pasó el
+check-out.
+
+**Informes.** Todo se asigna al mes de la estadía (el del check-in), no al del cobro.
+Una reserva del 23/01 de $250.000 con una seña de $100.000 cobrada el 10/12 factura
+$250.000 en enero ($100.000 cobrado, $150.000 pendiente) y no suma nada en diciembre.
+El cobro conserva su fecha (10/12), que se ve en la reserva y en el detalle del informe.
+Las cabañas siempre suman el total del mes. Una reserva cancelada no cuenta como
+ocupación y factura solo lo que se le cobró.
+
 **Fechas en hora de Argentina.** El servidor corre en UTC, pero "hoy" es siempre el día
-en el complejo: un cobro registrado a las 22 h queda con la fecha correcta y suma en
-el mes que corresponde.
+en el complejo: un cobro registrado a las 22 h queda con la fecha correcta.
+
+**Datos del complejo.** El nombre, la localidad, quien firma los mensajes y el horario de
+check-in están en [`frontend/src/config/negocio.js`](frontend/src/config/negocio.js). De
+ahí salen el título de la app, la pantalla de ingreso y el mensaje de WhatsApp.
 
 ---
 

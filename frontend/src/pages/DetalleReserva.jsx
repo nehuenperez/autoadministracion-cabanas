@@ -1,10 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
+import { ESTADOS } from '../utils/estados.js';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { abortarReserva, editarReserva, obtenerReservaPorId } from '../services/reservas.service.js';
 import { eliminarPago, registrarPago } from '../services/pagos.service.js';
 import { crearHuesped, vincularAReserva } from '../services/huespedes.service.js';
 import { useDatos } from '../hooks/useDatos.js';
 import { acompanantesDe, saldoPendiente, titularDe, vinculosDe } from '../utils/reservas.js';
+import { mensajeDeBienvenida } from '../utils/whatsapp.js';
 import { soloConDato } from '../utils/huespedes.js';
 import { ESTILOS, semaforoDe } from '../utils/semaforo.js';
 import Pantalla from '../components/layout/Pantalla.jsx';
@@ -70,7 +72,7 @@ export default function DetalleReserva() {
   const titular = titularDe(reserva);
   const semaforo = semaforoDe(reserva);
   const pagos = [...(reserva.Pagos ?? [])].sort(porFecha);
-  const activa = reserva.estado !== 'Abortada' && reserva.estado !== 'Finalizada';
+  const activa = reserva.estado !== ESTADOS.CANCELADA && reserva.estado !== ESTADOS.FINALIZADA;
 
   // Suma los huéspedes a los que ya estaban (el backend reemplaza la lista entera).
   // Cada uno se crea o actualiza por DNI; si ya estaba vinculado, sólo cambia su rol.
@@ -153,7 +155,16 @@ export default function DetalleReserva() {
         onEliminar={borrarCobro}
       />
 
-      <TarjetaTitular titular={titular} ocupado={ocupado} onGuardar={guardarHuesped} />
+      <TarjetaTitular
+        titular={titular}
+        mensajeWhatsapp={mensajeDeBienvenida({
+          nombre: titular?.nombre,
+          cabana: reserva.Cabana?.nombre,
+          saldo: activa ? saldoPendiente(reserva) : 0,
+        })}
+        ocupado={ocupado}
+        onGuardar={guardarHuesped}
+      />
 
       <TarjetaAcompanantes
         acompanantes={acompanantesDe(reserva)}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ESTADOS } from '../../utils/estados.js';
 import { calcularSena, formatearMonto, formatearNumero, parsearMonto } from '../../utils/montos.js';
 import { saldoPendiente, totalCobrado } from '../../utils/reservas.js';
 import { claseDeCampo } from '../../utils/estilos.js';
@@ -45,7 +46,7 @@ export default function EstadoDeCuentas({ reserva, ocupado, onGuardarMontos }) {
   return (
     <Tarjeta
       titulo="Cuentas"
-      accion={!form && reserva.estado !== 'Abortada' && <BotonEditar onClick={empezarEdicion}>Cambiar montos</BotonEditar>}
+      accion={!form && reserva.estado !== ESTADOS.CANCELADA && <BotonEditar onClick={empezarEdicion}>Cambiar montos</BotonEditar>}
     >
       {form ? (
         <div className="space-y-4">

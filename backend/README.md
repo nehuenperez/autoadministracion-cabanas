@@ -169,26 +169,12 @@ Los cobros de una reserva y su saldo pendiente vienen incluidos en `GET /api/res
 GET    /api/estadisticas?mes=&anio=
 ```
 
-## Modelo de datos
+## Modelo de datos y reglas de negocio
 
-- **Cabana** — `nombre`, `capacidad`
-- **Huesped** — `nombre`, `apellido`, `dni` (único), `cuil`, `telefono`, `direccion`, `vehiculoModelo`, `vehiculoPatente`, `notasComportamiento`
-- **Reserva** — `cabanaId`, `fechaCheckIn`, `fechaCheckOut`, `montoTotal`, `porcentajeSena`, `montoSena`, `estado`
-- **ReservaHuesped** — vincula reservas con huéspedes, con `rol` (titular / acompañante)
-- **Pago** — `reservaId`, `monto`, `fecha`, `metodoPago`
-- **Usuario** — `nombreUsuario`, `passwordHash`
+Están en el [README principal](../README.md#modelo-de-datos), en un solo lugar.
 
-## Reglas de negocio
-
-- **Disponibilidad**: una cabaña está ocupada si existe una reserva `Señada` o `Pagada`
-  que se solape. Dos rangos se solapan si `checkIn1 < checkOut2 && checkOut1 > checkIn2`.
-- **Seña**: opcional. `montoSena = montoTotal * (porcentajeSena / 100)`, siempre calculada
-  en el backend — el frontend nunca la manda.
-- **Estado `Pagada`**: automático, cuando la suma de pagos alcanza el `montoTotal`.
-- **Estado `Finalizada`**: automático, cuando el check-out ya pasó.
-- **Estadísticas**: la ocupación no cuenta las reservas canceladas; lo que se les
-  cobró sí suma en los ingresos.
-- Toda reserva tiene exactamente un titular.
+`GET /api/estadisticas` devuelve `facturadoDelMes`, `cobradoDelMes` y `pendienteDelMes`,
+lo mismo repartido en `porCabana` y `reservasDelMes` con los cobros de cada reserva.
 
 ## Scripts destructivos
 

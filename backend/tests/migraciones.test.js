@@ -67,8 +67,8 @@ describe('Migraciones sobre una base existente con datos', () => {
     aplicadas = await migrar();
   });
 
-  it('registra la migración inicial como aplicada', () => {
-    assert.deepEqual(aplicadas, ['0001-esquema-inicial.js']);
+  it('registra las migraciones como aplicadas', () => {
+    assert.deepEqual(aplicadas, ['0001-esquema-inicial.js', '0002-mensajes.js']);
   });
 
   it('no cambia ningún dato de ninguna tabla', async () => {

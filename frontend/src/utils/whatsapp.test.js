@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { armarLinkWhatsapp, numeroParaWhatsapp, mensajeDeBienvenida } from './whatsapp.js';
+import { armarLinkWhatsapp, numeroParaWhatsapp, mensajeDeBienvenida, completarMensaje } from './whatsapp.js';
 
 describe('numeroParaWhatsapp', () => {
   const casos = [
@@ -70,5 +70,28 @@ describe('mensajeDeBienvenida', () => {
     const mensaje = mensajeDeBienvenida({ nombre: 'Javier', cabana: 'Estudio', saldo: 0 });
     assert.ok(mensaje.startsWith('Hola Javier 😊\n'));
     assert.ok(!mensaje.includes('Saldo pendiente'));
+  });
+});
+
+describe('completarMensaje', () => {
+  const datos = { nombre: 'javier', cabana: 'Estudio familiar', saldo: 150000, fechaCheckIn: '2027-01-23', fechaCheckOut: '2027-01-25' };
+
+  it('reemplaza los marcadores con los datos de la reserva', () => {
+    assert.equal(
+      completarMensaje('Hola {nombre}: cabaña {cabaña}, del {entrada} al {salida}. Saldo {saldo}.', datos),
+      'Hola Javier: cabaña Estudio familiar, del 23/01/2027 al 25/01/2027. Saldo $150.000.'
+    );
+  });
+
+  it('acepta los marcadores sin tilde y en mayúsculas', () => {
+    assert.equal(completarMensaje('{Cabana} / {CABAÑA} / {Nombre}', datos), 'Estudio familiar / Estudio familiar / Javier');
+  });
+
+  it('deja como están los marcadores desconocidos o sin dato', () => {
+    assert.equal(completarMensaje('{patente} {nombre}', { cabana: 'Estudio' }), '{patente} {nombre}');
+  });
+
+  it('un saldo en cero se muestra como $0', () => {
+    assert.equal(completarMensaje('Saldo: {saldo}', { saldo: 0 }), 'Saldo: $0');
   });
 });

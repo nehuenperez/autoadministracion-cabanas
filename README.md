@@ -43,7 +43,9 @@ del DNI, e interpreta el mensaje del huésped para cargar todos sus datos de una
   de comportamiento de visitas anteriores.
 - **Cobros parciales** en efectivo o transferencia, con el saldo al día y cambio de
   estado automático.
-- **Contacto por WhatsApp** con el titular, con un mensaje ya escrito.
+- **Contacto por WhatsApp** con el titular, eligiendo el mensaje: la bienvenida o uno
+  de los **mensajes guardados** (cancelación, reglas de ingreso…), que se completan
+  solos con el nombre, la cabaña, las fechas y el saldo de la reserva.
 - **Historial** de reservas finalizadas y canceladas, e **informes mensuales** de
   facturación (cobrado y pendiente), ocupación y rendimiento por cabaña.
 
@@ -131,6 +133,7 @@ saldada.
 - **ReservaHuesped**: vincula reservas con huéspedes, con `rol` (titular / acompañante)
 - **Pago**: `reservaId`, `monto`, `fecha`, `metodoPago`
 - **Usuario**: `nombreUsuario`, `passwordHash`
+- **Mensaje**: `titulo`, `texto`. Mensajes guardados para WhatsApp, independientes de las reservas
 
 **Estados de una reserva.** `Señada` → `Pagada` → `Finalizada`, o `Abortada` (en la
 pantalla, "Cancelada"). En el código se usan siempre las constantes de

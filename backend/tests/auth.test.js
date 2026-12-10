@@ -65,6 +65,7 @@ describe('Middleware de autenticación', () => {
     '/api/reservas/historicas',
     '/api/cabanas',
     '/api/estadisticas',
+    '/api/mensajes',
     '/api/huespedes/dni/12345678',
     '/api/pagos/reservas/1',
   ];

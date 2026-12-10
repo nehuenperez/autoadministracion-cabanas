@@ -169,6 +169,14 @@ Los cobros de una reserva y su saldo pendiente vienen incluidos en `GET /api/res
 GET    /api/estadisticas?mes=&anio=
 ```
 
+### Mensajes guardados
+```
+GET    /api/mensajes                todos, por título
+POST   /api/mensajes                { titulo, texto }
+PUT    /api/mensajes/:id            { titulo, texto }
+DELETE /api/mensajes/:id
+```
+
 ## Modelo de datos y reglas de negocio
 
 Están en el [README principal](../README.md#modelo-de-datos), en un solo lugar.

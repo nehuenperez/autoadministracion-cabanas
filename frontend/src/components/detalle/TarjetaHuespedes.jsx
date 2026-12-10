@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Car, IdCard, MapPin, Pencil, Phone, StickyNote, UserMinus } from 'lucide-react';
+import { Car, IdCard, MapPin, MessageCircle, Pencil, Phone, StickyNote, UserMinus } from 'lucide-react';
 import Tarjeta, { BotonEditar } from '../comunes/Tarjeta.jsx';
 import Aviso from '../comunes/Aviso.jsx';
 import FormularioHuesped from './FormularioHuesped.jsx';
-import BotonWhatsapp from '../reservas/BotonWhatsapp.jsx';
+import MensajesParaEnviar from './MensajesParaEnviar.jsx';
 import { clasesDeBoton } from '../../utils/estilos.js';
 
 function Dato({ icono: Icono, children }) {
@@ -17,10 +17,12 @@ function Dato({ icono: Icono, children }) {
 
 /**
  * Responsable de la reserva: sus datos, su vehículo, las notas y cómo
- * contactarlo. `mensajeWhatsapp` es el texto que se abre ya escrito.
+ * contactarlo. `datosDelMensaje` (nombre, cabaña, saldo, fechas) completa el
+ * mensaje de WhatsApp que se elija.
  */
-export function TarjetaTitular({ titular, mensajeWhatsapp, ocupado, onGuardar }) {
+export function TarjetaTitular({ titular, datosDelMensaje, ocupado, onGuardar }) {
   const [editando, setEditando] = useState(false);
+  const [eligiendoMensaje, setEligiendoMensaje] = useState(false);
 
   if (!titular) {
     return (
@@ -60,11 +62,23 @@ export function TarjetaTitular({ titular, mensajeWhatsapp, ocupado, onGuardar })
                 <Phone className="size-5" aria-hidden="true" />
                 Llamar
               </a>
-              <BotonWhatsapp
-                telefono={titular.telefono}
-                mensaje={mensajeWhatsapp}
-              />
+              <button
+                type="button"
+                onClick={() => setEligiendoMensaje((abierto) => !abierto)}
+                aria-expanded={eligiendoMensaje}
+                className={clasesDeBoton({ variante: 'whatsapp' })}
+              >
+                <MessageCircle className="size-5" aria-hidden="true" />
+                WhatsApp
+              </button>
             </div>
+          )}
+          {titular.telefono && eligiendoMensaje && (
+            <MensajesParaEnviar
+              telefono={titular.telefono}
+              datos={datosDelMensaje}
+              onElegir={() => setEligiendoMensaje(false)}
+            />
           )}
         </div>
       )}

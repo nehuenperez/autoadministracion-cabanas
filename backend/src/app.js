@@ -8,6 +8,7 @@ import cabanasRoutes from './routes/cabanas.routes.js';
 import huespedesRoutes from './routes/huespedes.routes.js';
 import pagosRoutes from './routes/pagos.routes.js';
 import estadisticasRoutes from './routes/estadisticas.routes.js';
+import mensajesRoutes from './routes/mensajes.routes.js';
 import { manejadorDeErrores } from './middlewares/error.middleware.js';
 import sequelize from './config/database.js';
 
@@ -94,6 +95,7 @@ app.use('/api/cabanas', cabanasRoutes);
 app.use('/api/huespedes', huespedesRoutes);
 app.use('/api/pagos', pagosRoutes);
 app.use('/api/estadisticas', estadisticasRoutes);
+app.use('/api/mensajes', mensajesRoutes);
 
 app.use(manejadorDeErrores);
 

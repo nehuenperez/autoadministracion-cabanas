@@ -26,7 +26,7 @@ describe('Validación de reservas', () => {
     fechaCheckIn: '2026-03-10',
     fechaCheckOut: '2026-03-15',
     montoTotal: 150000,
-    porcentajeSena: 30,
+    montoSena: 45000,
   };
 
   const casosInvalidos = [
@@ -37,8 +37,8 @@ describe('Validación de reservas', () => {
     ['fecha inexistente (31 de febrero)', { ...baseValida, fechaCheckIn: '2026-02-31' }],
     ['montoTotal negativo', { ...baseValida, montoTotal: -500 }],
     ['montoTotal no numérico', { ...baseValida, montoTotal: 'mucho' }],
-    ['porcentajeSena mayor a 100', { ...baseValida, porcentajeSena: 150 }],
-    ['porcentajeSena negativo', { ...baseValida, porcentajeSena: -5 }],
+    ['montoSena negativo', { ...baseValida, montoSena: -5 }],
+    ['montoSena no numérico', { ...baseValida, montoSena: 'la mitad' }],
   ];
 
   for (const [descripcion, cuerpo] of casosInvalidos) {
@@ -58,7 +58,7 @@ describe('Validación de reservas', () => {
     const r = await pedir('/api/reservas', {
       metodo: 'POST',
       token,
-      cuerpo: { ...baseValida, id: 999, estado: 'Pagada', montoSena: 0 },
+      cuerpo: { ...baseValida, id: 999, estado: 'Pagada', porcentajeSena: 30 },
     });
     // Los campos extra se descartan en silencio; no debe fallar por validación.
     assert.notEqual(r.status, 400);

@@ -34,7 +34,7 @@ del DNI, e interpreta el mensaje del huésped para cargar todos sus datos de una
   las cabañas, y a quién falta cobrarle.
 - **Calendario mensual** por cabaña, con el estado de cobro de cada reserva por color y
   la agenda del día elegido.
-- **Alta de reservas** con validación de disponibilidad, cálculo de seña y opción de
+- **Alta de reservas** con validación de disponibilidad, seña opcional y opción de
   extender una estadía con el mismo titular.
 - **Carga rápida de huéspedes:** se pega el mensaje que mandó el cliente y el sistema
   completa nombre, apellido, DNI, CUIL, teléfono, domicilio, vehículo y patente de
@@ -74,9 +74,6 @@ Cada carpeta tiene su propio README con las instrucciones de instalación:
 **Servicios separados de controladores.** Los controladores sólo traducen HTTP; toda la
 lógica de negocio vive en `services/`. Eso hace que las reglas —disponibilidad, cálculo
 de seña, transiciones de estado— se puedan testear sin depender de la capa HTTP.
-
-**La seña se calcula en el backend.** El frontend manda el porcentaje, nunca el monto.
-Si lo mandara, un cliente modificado podría registrar una seña que no corresponde.
 
 **Los estados se recalculan solos.** Una reserva pasa a `Finalizada` cuando vence el
 check-out y a `Pagada` cuando los cobros igualan el total. No hay que acordarse de
@@ -129,7 +126,7 @@ saldada.
 
 - **Cabana**: `nombre`, `capacidad`
 - **Huesped**: `nombre`, `apellido`, `dni` (único), `cuil`, `telefono`, `direccion`, `vehiculoModelo`, `vehiculoPatente`, `notasComportamiento`
-- **Reserva**: `cabanaId`, `fechaCheckIn`, `fechaCheckOut`, `montoTotal`, `porcentajeSena`, `montoSena`, `estado`
+- **Reserva**: `cabanaId`, `fechaCheckIn`, `fechaCheckOut`, `montoTotal`, `montoSena`, `estado`
 - **ReservaHuesped**: vincula reservas con huéspedes, con `rol` (titular / acompañante)
 - **Pago**: `reservaId`, `monto`, `fecha`, `metodoPago`
 - **Usuario**: `nombreUsuario`, `passwordHash`
@@ -167,19 +164,27 @@ solapamiento. Es la situación más común en temporada alta y está cubierta po
 | ⚪ Gris | Finalizada |
 | 🟠 Naranja | Cancelada |
 
-**Seña.** Es opcional. `montoSena = montoTotal × porcentajeSena / 100`, calculada siempre
-en el backend: el frontend nunca la manda.
+**Seña.** Es opcional y de monto libre: se carga el monto que se pidió, o se deja vacía
+(queda en 0, "Sin seña"). No puede ser mayor al total de la reserva. Es solo una
+referencia: lo que define el estado de la reserva son los cobros registrados.
 
 **Estados automáticos.** Una reserva pasa a `Pagada` cuando la suma de los cobros alcanza
 el total (y vuelve a `Señada` si se borra un cobro), y a `Finalizada` cuando ya pasó el
 check-out.
 
-**Informes.** Todo se asigna al mes de la estadía (el del check-in), no al del cobro.
-Una reserva del 23/01 de $250.000 con una seña de $100.000 cobrada el 10/12 factura
-$250.000 en enero ($100.000 cobrado, $150.000 pendiente) y no suma nada en diciembre.
-El cobro conserva su fecha (10/12), que se ve en la reserva y en el detalle del informe.
-Las cabañas siempre suman el total del mes. Una reserva cancelada no cuenta como
-ocupación y factura solo lo que se le cobró.
+**Informes.** Todo se asigna a los meses de la estadía, no al del cobro. Una reserva del
+23/01 de $250.000 con una seña de $100.000 cobrada el 10/12 factura $250.000 en enero
+($100.000 cobrado, $150.000 pendiente) y no suma nada en diciembre. El cobro conserva
+su fecha (10/12), que se ve en la reserva y en el detalle del informe.
+
+Si la estadía cruza de mes, el total se reparte según las **noches** que caen en cada
+uno (la noche cuenta en el día en que empieza; el día de salida no es noche). Del
+28/12 al 10/01 son 13 noches, 4 en diciembre y 9 en enero: con un total de $500.000
+factura $153.846 en diciembre y $346.154 en enero. Lo cobrado se reparte en la misma
+proporción. Se redondea a pesos de forma que los meses sumen exactamente el total.
+
+Las cabañas aparecen siempre, aunque no tengan nada en el mes, y suman el total del
+mes. Una reserva cancelada no cuenta como ocupación y factura solo lo que se le cobró.
 
 **Fechas en hora de Argentina.** El servidor corre en UTC, pero "hoy" es siempre el día
 en el complejo: un cobro registrado a las 22 h queda con la fecha correcta.

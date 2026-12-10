@@ -39,24 +39,26 @@ async function verificarDisponibilidad(cabanaId, fechaCheckIn, fechaCheckOut, re
 }
 
 /**
- * Calcula el monto de la seña a partir del total y el porcentaje.
- * Si no se manda porcentaje (o se manda 0), la seña queda en 0 — esto es intencional:
- * no se obliga a cargar un porcentaje, es una herramienta opcional para quien la quiera usar.
+ * La seña es opcional y de monto libre: si no se carga queda en 0. Lo único
+ * que se controla es que no pase el total de la reserva.
  */
-function calcularMontoSena(montoTotal, porcentajeSena) {
-  const porcentaje = porcentajeSena || 0;
-  return Number((montoTotal * (porcentaje / 100)).toFixed(2));
+function validarSena(montoSena, montoTotal) {
+  if (Number(montoSena) > Number(montoTotal)) {
+    throw new ReservaError('La seña no puede ser mayor al total de la reserva', 400);
+  }
 }
 
 /**
  * Crea una nueva reserva, validando disponibilidad antes.
  */
 async function crearReserva(datos) {
-  const { cabanaId, fechaCheckIn, fechaCheckOut, montoTotal, porcentajeSena } = datos;
+  const { cabanaId, fechaCheckIn, fechaCheckOut, montoTotal } = datos;
+  const montoSena = datos.montoSena ?? 0;
 
   if (fechaCheckOut <= fechaCheckIn) {
     throw new ReservaError('La fecha de check-out debe ser posterior a la de check-in', 400);
   }
+  validarSena(montoSena, montoTotal);
 
   const cabana = await Cabana.findByPk(cabanaId);
   if (!cabana) {
@@ -68,14 +70,11 @@ async function crearReserva(datos) {
     throw new ReservaError('La cabaña no está disponible para esas fechas', 409);
   }
 
-  const montoSena = calcularMontoSena(montoTotal, porcentajeSena);
-
   const reserva = await Reserva.create({
     cabanaId,
     fechaCheckIn,
     fechaCheckOut,
     montoTotal,
-    porcentajeSena: porcentajeSena || 0,
     montoSena,
     estado: ESTADOS.SENADA,
   });
@@ -100,21 +99,20 @@ async function editarReserva(id, datos) {
     throw new ReservaError('La fecha de check-out debe ser posterior a la de check-in', 400);
   }
 
+  const montoTotal = datos.montoTotal ?? reserva.montoTotal;
+  const montoSena = datos.montoSena ?? reserva.montoSena;
+  validarSena(montoSena, montoTotal);
+
   const disponible = await verificarDisponibilidad(cabanaId, fechaCheckIn, fechaCheckOut, id);
   if (!disponible) {
     throw new ReservaError('La cabaña no está disponible para esas fechas', 409);
   }
-
-  const montoTotal = datos.montoTotal ?? reserva.montoTotal;
-  const porcentajeSena = datos.porcentajeSena ?? reserva.porcentajeSena;
-  const montoSena = calcularMontoSena(montoTotal, porcentajeSena);
 
   await reserva.update({
     cabanaId,
     fechaCheckIn,
     fechaCheckOut,
     montoTotal,
-    porcentajeSena,
     montoSena,
   });
 
@@ -205,7 +203,6 @@ async function obtenerReservaPorId(id) {
 export {
   ReservaError,
   verificarDisponibilidad,
-  calcularMontoSena,
   calcularEstadoActual,
   crearReserva,
   editarReserva,

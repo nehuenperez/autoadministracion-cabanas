@@ -24,9 +24,4 @@ function formatearMientrasSeEscribe(texto) {
   return digitos ? formatearNumero(Number(digitos)) : '';
 }
 
-/** Monto de la seña según el total y el porcentaje, igual que lo calcula el backend. */
-function calcularSena(total, porcentaje) {
-  return Number(((Number(total) || 0) * ((Number(porcentaje) || 0) / 100)).toFixed(2));
-}
-
-export { parsearMonto, formatearNumero, formatearMonto, formatearMientrasSeEscribe, calcularSena };
+export { parsearMonto, formatearNumero, formatearMonto, formatearMientrasSeEscribe };

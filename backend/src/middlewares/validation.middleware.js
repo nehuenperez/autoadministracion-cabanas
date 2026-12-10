@@ -54,7 +54,7 @@ const esquemas = {
     fechaCheckIn: fechaISO,
     fechaCheckOut: fechaISO,
     montoTotal: numero.nonnegative('no puede ser negativo'),
-    porcentajeSena: numero.min(0).max(100, 'debe estar entre 0 y 100').optional(),
+    montoSena: numero.nonnegative('no puede ser negativo').optional(),
   }),
 
   // En la edición todos los campos son opcionales: el servicio completa
@@ -65,7 +65,7 @@ const esquemas = {
       fechaCheckIn: fechaISO.optional(),
       fechaCheckOut: fechaISO.optional(),
       montoTotal: numero.nonnegative('no puede ser negativo').optional(),
-      porcentajeSena: numero.min(0).max(100, 'debe estar entre 0 y 100').optional(),
+      montoSena: numero.nonnegative('no puede ser negativo').optional(),
     })
     .refine((datos) => Object.keys(datos).length > 0, {
       message: 'No se envió ningún campo para actualizar',

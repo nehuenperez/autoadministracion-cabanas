@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { ESTADOS } from '../../utils/estados.js';
-import { calcularSena, formatearMonto, formatearNumero, parsearMonto } from '../../utils/montos.js';
+import { formatearMonto, formatearNumero, parsearMonto } from '../../utils/montos.js';
 import { saldoPendiente, totalCobrado } from '../../utils/reservas.js';
-import { claseDeCampo } from '../../utils/estilos.js';
 import Tarjeta, { BotonEditar } from '../comunes/Tarjeta.jsx';
 import Campo from '../comunes/Campo.jsx';
 import CampoMonto from '../comunes/CampoMonto.jsx';
@@ -18,11 +17,12 @@ function Renglon({ rotulo, valor, destacado = false }) {
 }
 
 /**
- * Total, seña, cobrado y saldo. La seña se edita como porcentaje: el backend
- * calcula el monto (y descarta un monto de seña que venga del cliente).
+ * Total, seña, cobrado y saldo. La seña es un monto libre y opcional: vacía
+ * queda en 0 ("Sin seña").
  */
 export default function EstadoDeCuentas({ reserva, ocupado, onGuardarMontos }) {
   const [form, setForm] = useState(null); // null = no se está editando
+  const [error, setError] = useState('');
   const total = Number(reserva.montoTotal) || 0;
   const cobrado = totalCobrado(reserva);
   const saldo = saldoPendiente(reserva);
@@ -31,15 +31,19 @@ export default function EstadoDeCuentas({ reserva, ocupado, onGuardarMontos }) {
   function empezarEdicion() {
     setForm({
       montoTotal: formatearNumero(reserva.montoTotal),
-      porcentajeSena: String(Number(reserva.porcentajeSena || 0)),
+      montoSena: Number(reserva.montoSena) > 0 ? formatearNumero(reserva.montoSena) : '',
     });
+    setError('');
   }
 
   async function guardar() {
-    const ok = await onGuardarMontos({
-      montoTotal: parsearMonto(form.montoTotal),
-      porcentajeSena: Number(form.porcentajeSena) || 0,
-    });
+    const montoTotal = parsearMonto(form.montoTotal);
+    const montoSena = parsearMonto(form.montoSena);
+    if (montoSena > montoTotal) {
+      setError('La seña no puede ser mayor al total.');
+      return;
+    }
+    const ok = await onGuardarMontos({ montoTotal, montoSena });
     if (ok) setForm(null);
   }
 
@@ -54,22 +58,11 @@ export default function EstadoDeCuentas({ reserva, ocupado, onGuardarMontos }) {
             <Campo rotulo="Total">
               <CampoMonto value={form.montoTotal} onChange={(montoTotal) => setForm({ ...form, montoTotal })} />
             </Campo>
-            <Campo rotulo="Seña (%)">
-              <input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                max="100"
-                step="0.01"
-                value={form.porcentajeSena}
-                onChange={(e) => setForm({ ...form, porcentajeSena: e.target.value })}
-                className={claseDeCampo}
-              />
+            <Campo rotulo="Seña" ayuda="Opcional">
+              <CampoMonto value={form.montoSena} onChange={(montoSena) => setForm({ ...form, montoSena })} />
             </Campo>
           </div>
-          <p className="text-[15px] text-slate-600">
-            Seña: <span className="font-semibold text-slate-900 tabular-nums">{formatearMonto(calcularSena(parsearMonto(form.montoTotal), form.porcentajeSena))}</span>
-          </p>
+          {error && <p className="text-[15px] text-rose-700">{error}</p>}
           <div className="flex gap-2">
             <Boton ancho onClick={guardar} disabled={ocupado}>Guardar montos</Boton>
             <Boton variante="secundario" onClick={() => setForm(null)}>Cancelar</Boton>
@@ -99,10 +92,7 @@ export default function EstadoDeCuentas({ reserva, ocupado, onGuardarMontos }) {
           </div>
           <dl className="divide-y divide-slate-100">
             <Renglon rotulo="Total de la estadía" valor={formatearMonto(reserva.montoTotal)} />
-            <Renglon
-              rotulo={Number(reserva.porcentajeSena) > 0 ? `Seña (${Number(reserva.porcentajeSena)}%)` : 'Seña'}
-              valor={Number(reserva.montoSena) > 0 ? formatearMonto(reserva.montoSena) : 'Sin seña'}
-            />
+            <Renglon rotulo="Seña" valor={Number(reserva.montoSena) > 0 ? formatearMonto(reserva.montoSena) : 'Sin seña'} />
             <Renglon rotulo="Cobrado" valor={formatearMonto(cobrado)} destacado />
           </dl>
         </>

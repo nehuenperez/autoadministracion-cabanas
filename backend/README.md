@@ -187,7 +187,13 @@ GET    /api/estadisticas?mes=&anio=
 - **Estado `Pagada`**: automático, cuando la suma de pagos alcanza el `montoTotal`.
 - **Estado `Finalizada`**: automático, cuando el check-out ya pasó.
 - **Estadísticas**: la ocupación no cuenta las reservas canceladas; lo que se les
-  cobró sí suma en los ingresos.
+  cobró sí se factura (de una cancelada se factura solo eso). Todo se asigna al
+  mes de la estadía (el del check-in): una reserva del 23/01 de $250.000 con una
+  seña de $100.000 cobrada el 10/12 factura $250.000 en enero ($100.000 cobrado,
+  $150.000 pendiente) y no suma nada en diciembre. El cobro conserva su fecha
+  (10/12), que se ve en la reserva y en el detalle del informe. El informe da
+  `facturadoDelMes`, `cobradoDelMes` y `pendienteDelMes`, lo mismo `porCabana`
+  (las cabañas siempre suman el total) y `reservasDelMes` con sus cobros.
 - Toda reserva tiene exactamente un titular.
 
 ## Scripts destructivos

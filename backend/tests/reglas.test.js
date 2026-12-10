@@ -296,24 +296,73 @@ describe('Chequeo de salud con base', () => {
 });
 
 describe('Estadísticas', () => {
-  it('suma la caja por fecha de cobro y el rendimiento por cabaña', async () => {
-    const { json: marzo } = await nuevaReserva();
-    const { json: otra } = await nuevaReserva({ cabanaId: 2 });
-    await api(`/pagos/reservas/${marzo.id}`, 'POST', { monto: 30000, metodoPago: 'Efectivo', fecha: '2030-03-01' });
-    await api(`/pagos/reservas/${marzo.id}`, 'POST', { monto: 70000, metodoPago: 'Efectivo', fecha: '2030-03-31' });
-    // Cobrado en febrero: no cuenta para la caja de marzo
-    await api(`/pagos/reservas/${otra.id}`, 'POST', { monto: 5000, metodoPago: 'Efectivo', fecha: '2030-02-28' });
+  const suma = (valores) => valores.reduce((a, b) => a + b, 0);
 
-    const { json } = await api('/estadisticas?mes=3&anio=2030');
-    assert.equal(json.ingresosDelMes, 100000);
-    assert.equal(json.totalReservas, 2);
-    assert.deepEqual(json.reservasPorCabana, { 'Estudio familiar': 1, 'Dos ambientes': 1 });
-    assert.deepEqual(json.ingresosPorCabana, { 'Estudio familiar': 100000, 'Dos ambientes': 5000 });
-    assert.equal(json.reservasPorEstado.Pagada, 1);
-    assert.equal(json.reservasPorEstado.Señada, 1);
+  it('una reserva de enero factura su total en enero, aunque la seña se haya cobrado en diciembre', async () => {
+    const { json: reserva } = await nuevaReserva({
+      fechaCheckIn: '2031-01-23', fechaCheckOut: '2031-01-25', montoTotal: 250000, porcentajeSena: 40,
+    });
+    await api(`/pagos/reservas/${reserva.id}`, 'POST', { monto: 100000, metodoPago: 'Transferencia', fecha: '2030-12-10' });
+
+    // Diciembre: la seña no suma nada
+    const { json: diciembre } = await api('/estadisticas?mes=12&anio=2030');
+    assert.equal(diciembre.facturadoDelMes, 0);
+    assert.equal(diciembre.cobradoDelMes, 0);
+    assert.equal(diciembre.pendienteDelMes, 0);
+    assert.deepEqual(diciembre.porCabana, {});
+    assert.deepEqual(diciembre.reservasDelMes, []);
+
+    // Enero: el total de la reserva, con la seña anotada el día que se recibió
+    const { json: enero } = await api('/estadisticas?mes=1&anio=2031');
+    assert.equal(enero.facturadoDelMes, 250000);
+    assert.equal(enero.cobradoDelMes, 100000);
+    assert.equal(enero.pendienteDelMes, 150000);
+    assert.deepEqual(enero.porCabana, {
+      'Estudio familiar': { reservas: 1, facturado: 250000, cobrado: 100000, pendiente: 150000 },
+    });
+    assert.equal(enero.reservasDelMes.length, 1);
+    const [detalle] = enero.reservasDelMes;
+    assert.equal(detalle.id, reserva.id);
+    assert.equal(detalle.facturado, 250000);
+    assert.equal(detalle.pendiente, 150000);
+    assert.deepEqual(
+      detalle.cobros.map((c) => [c.fecha, c.monto, c.metodoPago]),
+      [['2030-12-10', 100000, 'Transferencia']]
+    );
   });
 
-  it('no cuenta las canceladas como ocupación, pero sí lo que se les cobró', async () => {
+  it('reparte el mes por cabaña y las cabañas suman el total', async () => {
+    const { json: estudio } = await nuevaReserva({ montoTotal: 100000 });
+    const { json: dosAmbientes } = await nuevaReserva({ cabanaId: 2, montoTotal: 60000 });
+    // De otro mes: no entra en marzo, aunque se le cobre en marzo
+    const { json: abril } = await nuevaReserva({ cabanaId: 2, fechaCheckIn: '2030-04-10', fechaCheckOut: '2030-04-12' });
+    await api(`/pagos/reservas/${estudio.id}`, 'POST', { monto: 30000, metodoPago: 'Efectivo', fecha: '2030-02-20' });
+    await api(`/pagos/reservas/${estudio.id}`, 'POST', { monto: 70000, metodoPago: 'Efectivo', fecha: '2030-03-10' });
+    await api(`/pagos/reservas/${dosAmbientes.id}`, 'POST', { monto: 5000, metodoPago: 'Efectivo', fecha: '2030-02-28' });
+    await api(`/pagos/reservas/${abril.id}`, 'POST', { monto: 8000, metodoPago: 'Transferencia', fecha: '2030-03-15' });
+
+    const { json } = await api('/estadisticas?mes=3&anio=2030');
+    assert.equal(json.totalReservas, 2);
+    assert.equal(json.facturadoDelMes, 160000);
+    assert.equal(json.cobradoDelMes, 105000);
+    assert.equal(json.pendienteDelMes, 55000);
+    assert.deepEqual(json.porCabana, {
+      'Estudio familiar': { reservas: 1, facturado: 100000, cobrado: 100000, pendiente: 0 },
+      'Dos ambientes': { reservas: 1, facturado: 60000, cobrado: 5000, pendiente: 55000 },
+    });
+    assert.equal(json.reservasPorEstado.Pagada, 1);
+    assert.equal(json.reservasPorEstado.Señada, 1);
+
+    const cabanas = Object.values(json.porCabana);
+    for (const campo of ['facturado', 'cobrado', 'pendiente']) {
+      assert.equal(suma(cabanas.map((c) => c[campo])), json[`${campo}DelMes`]);
+    }
+    // Los cobros conservan su fecha y van en orden
+    const delEstudio = json.reservasDelMes.find((r) => r.id === estudio.id);
+    assert.deepEqual(delEstudio.cobros.map((c) => c.fecha), ['2030-02-20', '2030-03-10']);
+  });
+
+  it('una cancelada no ocupa la cabaña y factura solo lo que se le cobró', async () => {
     const { json: cancelada } = await nuevaReserva({ fechaCheckIn: '2031-05-10', fechaCheckOut: '2031-05-12' });
     await api(`/pagos/reservas/${cancelada.id}`, 'POST', { monto: 20000, metodoPago: 'Efectivo', fecha: '2031-05-01' });
     await api(`/reservas/${cancelada.id}/abortar`, 'PATCH');
@@ -321,8 +370,9 @@ describe('Estadísticas', () => {
 
     const { json } = await api('/estadisticas?mes=5&anio=2031');
     assert.equal(json.totalReservas, 1);
-    assert.deepEqual(json.reservasPorCabana, { 'Estudio familiar': 1 });
-    assert.deepEqual(json.ingresosPorCabana, { 'Estudio familiar': 20000 });
+    assert.deepEqual(json.porCabana, {
+      'Estudio familiar': { reservas: 1, facturado: 120000, cobrado: 20000, pendiente: 100000 },
+    });
     assert.equal(json.reservasPorEstado.Abortada, 1);
   });
 });

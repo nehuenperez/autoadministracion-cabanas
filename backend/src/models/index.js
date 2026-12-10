@@ -5,6 +5,7 @@ import Reserva from './Reserva.js';
 import ReservaHuesped from './ReservaHuesped.js';
 import Pago from './Pago.js';
 import Usuario from './Usuario.js';
+import Mensaje from './Mensaje.js';
 
 // --- Cabana <-> Reserva ---
 Cabana.hasMany(Reserva, { foreignKey: 'cabanaId' });
@@ -26,4 +27,4 @@ Huesped.belongsToMany(Reserva, {
   otherKey: 'reservaId',
 });
 
-export { sequelize, Cabana, Huesped, Reserva, ReservaHuesped, Pago, Usuario };
+export { sequelize, Cabana, Huesped, Reserva, ReservaHuesped, Pago, Usuario, Mensaje };

@@ -107,6 +107,12 @@ const esquemas = {
       .min(1, 'debe incluir al menos un huésped'),
   }),
 
+  // Se usa igual para crear y para editar: siempre se manda el mensaje entero
+  guardarMensaje: z.object({
+    titulo: z.string().trim().min(1, 'es obligatorio').max(100),
+    texto: z.string().trim().min(1, 'es obligatorio').max(4000),
+  }),
+
   paramId: z.object({ id: idPositivo }),
   paramReservaId: z.object({ reservaId: idPositivo }),
   paramDni: z.object({ dni: z.string().trim().min(1).max(20) }),

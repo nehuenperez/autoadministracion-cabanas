@@ -6,7 +6,6 @@ import { eliminarPago, registrarPago } from '../services/pagos.service.js';
 import { crearHuesped, vincularAReserva } from '../services/huespedes.service.js';
 import { useDatos } from '../hooks/useDatos.js';
 import { acompanantesDe, saldoPendiente, titularDe, vinculosDe } from '../utils/reservas.js';
-import { mensajeDeBienvenida } from '../utils/whatsapp.js';
 import { soloConDato } from '../utils/huespedes.js';
 import { ESTILOS, semaforoDe } from '../utils/semaforo.js';
 import Pantalla from '../components/layout/Pantalla.jsx';
@@ -157,11 +156,13 @@ export default function DetalleReserva() {
 
       <TarjetaTitular
         titular={titular}
-        mensajeWhatsapp={mensajeDeBienvenida({
+        datosDelMensaje={{
           nombre: titular?.nombre,
           cabana: reserva.Cabana?.nombre,
           saldo: activa ? saldoPendiente(reserva) : 0,
-        })}
+          fechaCheckIn: reserva.fechaCheckIn,
+          fechaCheckOut: reserva.fechaCheckOut,
+        }}
         ocupado={ocupado}
         onGuardar={guardarHuesped}
       />

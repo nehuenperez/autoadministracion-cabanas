@@ -7,6 +7,7 @@ import NuevaReserva from './pages/NuevaReserva.jsx';
 import ReservasAnteriores from './pages/ReservasAnteriores.jsx';
 import DetalleReserva from './pages/DetalleReserva.jsx';
 import Estadisticas from './pages/Estadisticas.jsx';
+import Mensajes from './pages/Mensajes.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/reservas/:id" element={<DetalleReserva />} />
             <Route path="/reservas-anteriores" element={<ReservasAnteriores />} />
             <Route path="/estadisticas" element={<Estadisticas />} />
+            <Route path="/mensajes" element={<Mensajes />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

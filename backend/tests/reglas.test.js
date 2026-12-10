@@ -51,7 +51,7 @@ before(async () => {
 
 beforeEach(async () => {
   await modelos.sequelize.query(
-    'TRUNCATE TABLE pagos, reserva_huespedes, reservas, huespedes RESTART IDENTITY CASCADE'
+    'TRUNCATE TABLE pagos, reserva_huespedes, reservas, huespedes, mensajes RESTART IDENTITY CASCADE'
   );
 });
 
@@ -374,5 +374,35 @@ describe('Estadísticas', () => {
       'Estudio familiar': { reservas: 1, facturado: 120000, cobrado: 20000, pendiente: 100000 },
     });
     assert.equal(json.reservasPorEstado.Abortada, 1);
+  });
+});
+
+describe('Mensajes guardados', () => {
+  it('se crean, se listan por título, se editan y se borran', async () => {
+    const reglas = await api('/mensajes', 'POST', { titulo: 'Reglas de ingreso', texto: 'Hola {nombre}, les dejamos las reglas.' });
+    assert.equal(reglas.status, 201);
+    assert.deepEqual(Object.keys(reglas.json).sort(), ['id', 'texto', 'titulo']);
+    await api('/mensajes', 'POST', { titulo: '  Cancelación  ', texto: 'Lamentamos la cancelación.' });
+
+    const { json: lista } = await api('/mensajes');
+    assert.deepEqual(lista.map((m) => m.titulo), ['Cancelación', 'Reglas de ingreso']);
+
+    const editado = await api(`/mensajes/${reglas.json.id}`, 'PUT', { titulo: 'Reglas', texto: 'Texto nuevo' });
+    assert.equal(editado.status, 200);
+    assert.equal(editado.json.texto, 'Texto nuevo');
+
+    assert.equal((await api(`/mensajes/${reglas.json.id}`, 'DELETE')).status, 200);
+    const { json: quedan } = await api('/mensajes');
+    assert.deepEqual(quedan.map((m) => m.titulo), ['Cancelación']);
+  });
+
+  it('rechaza un mensaje sin título o sin texto', async () => {
+    assert.equal((await api('/mensajes', 'POST', { titulo: '', texto: 'algo' })).status, 400);
+    assert.equal((await api('/mensajes', 'POST', { titulo: 'algo', texto: '   ' })).status, 400);
+  });
+
+  it('editar o borrar uno que no existe da 404', async () => {
+    assert.equal((await api('/mensajes/999', 'PUT', { titulo: 'a', texto: 'b' })).status, 404);
+    assert.equal((await api('/mensajes/999', 'DELETE')).status, 404);
   });
 });

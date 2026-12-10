@@ -1,4 +1,5 @@
 import { sumarDias } from './fechas.js';
+import { ESTADOS } from './estados.js';
 import { saldoPendiente } from './reservas.js';
 
 /**
@@ -6,7 +7,7 @@ import { saldoPendiente } from './reservas.js';
  * reservas tal como las devuelve la API (con su cabaña, huéspedes y cobros).
  */
 
-const ESTADOS_ACTIVOS = ['Señada', 'Pagada'];
+const ESTADOS_ACTIVOS = [ESTADOS.SENADA, ESTADOS.PAGADA];
 const esActiva = (reserva) => ESTADOS_ACTIVOS.includes(reserva.estado);
 
 /**
@@ -17,7 +18,7 @@ const esActiva = (reserva) => ESTADOS_ACTIVOS.includes(reserva.estado);
 function movimientosDelDia(fecha, reservas) {
   const movimientos = [];
   for (const reserva of reservas) {
-    if (reserva.estado === 'Abortada') continue;
+    if (reserva.estado === ESTADOS.CANCELADA) continue;
     if (reserva.fechaCheckOut === fecha) movimientos.push({ tipo: 'sale', reserva });
     if (reserva.fechaCheckIn === fecha) movimientos.push({ tipo: 'entra', reserva });
   }

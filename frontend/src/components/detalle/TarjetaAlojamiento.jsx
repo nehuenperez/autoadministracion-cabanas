@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ESTADOS } from '../../utils/estados.js';
 import { ArrowRight } from 'lucide-react';
 import { formatearDiaCorto, formatearNoches } from '../../utils/fechas.js';
 import { claseDeCampo } from '../../utils/estilos.js';
@@ -19,7 +20,7 @@ export default function TarjetaAlojamiento({ reserva, ocupado, onGuardarFechas }
       titulo={reserva.Cabana?.nombre ?? 'Cabaña'}
       accion={
         !fechas &&
-        reserva.estado !== 'Abortada' && (
+        reserva.estado !== ESTADOS.CANCELADA && (
           <BotonEditar onClick={() => setFechas({ fechaCheckIn: reserva.fechaCheckIn, fechaCheckOut: reserva.fechaCheckOut })}>
             Cambiar fechas
           </BotonEditar>

@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { Reserva, Pago, Cabana, Huesped } from '../models/index.js';
 import { fechaDeHoy, rangoDelMes } from '../utils/fechas.js';
 import { totalCobrado, redondear } from '../utils/saldo.js';
+import { ESTADOS, TODOS_LOS_ESTADOS } from '../utils/estados.js';
 
 class EstadisticaError extends Error {
   constructor(mensaje, status) {
@@ -31,7 +32,7 @@ function validarPeriodo(valor, porDefecto, minimo, maximo, nombre) {
 
 // Una reserva cancelada no ocupa la cabaña: no cuenta para la ocupación, y de
 // su total solo se factura lo que se cobró (una seña que quedó).
-const estaCancelada = (reserva) => reserva.estado === 'Abortada';
+const estaCancelada = (reserva) => reserva.estado === ESTADOS.CANCELADA;
 const ocupaLaCabana = (reserva) => !estaCancelada(reserva);
 
 const SIN_CABANA = 'Sin cabaña';
@@ -107,7 +108,7 @@ async function obtenerEstadisticas(mes, anio) {
 
   const reservasDelMes = reservas.map(cuentasDeReserva);
   const porCabana = {};
-  const reservasPorEstado = { Señada: 0, Pagada: 0, Finalizada: 0, Abortada: 0 };
+  const reservasPorEstado = Object.fromEntries(TODOS_LOS_ESTADOS.map((estado) => [estado, 0]));
 
   reservas.forEach((reserva, i) => {
     const cuentas = reservasDelMes[i];

@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { claseDeCampo } from '../utils/estilos.js';
+import { NEGOCIO } from '../config/negocio.js';
 import Campo from '../components/comunes/Campo.jsx';
 import Boton from '../components/comunes/Boton.jsx';
 import Aviso from '../components/comunes/Aviso.jsx';
@@ -67,7 +68,7 @@ export default function Login() {
         <div className="text-center space-y-3">
           <img src="/favicon.svg" alt="" className="size-14 mx-auto" />
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold text-slate-900">Aroma del Potrero</h1>
+            <h1 className="text-2xl font-bold text-slate-900">{NEGOCIO.nombre}</h1>
             <p className="text-[15px] text-slate-500">Ingresá para administrar las reservas</p>
           </div>
         </div>

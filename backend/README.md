@@ -169,32 +169,12 @@ Los cobros de una reserva y su saldo pendiente vienen incluidos en `GET /api/res
 GET    /api/estadisticas?mes=&anio=
 ```
 
-## Modelo de datos
+## Modelo de datos y reglas de negocio
 
-- **Cabana** — `nombre`, `capacidad`
-- **Huesped** — `nombre`, `apellido`, `dni` (único), `cuil`, `telefono`, `direccion`, `vehiculoModelo`, `vehiculoPatente`, `notasComportamiento`
-- **Reserva** — `cabanaId`, `fechaCheckIn`, `fechaCheckOut`, `montoTotal`, `porcentajeSena`, `montoSena`, `estado`
-- **ReservaHuesped** — vincula reservas con huéspedes, con `rol` (titular / acompañante)
-- **Pago** — `reservaId`, `monto`, `fecha`, `metodoPago`
-- **Usuario** — `nombreUsuario`, `passwordHash`
+Están en el [README principal](../README.md#modelo-de-datos), en un solo lugar.
 
-## Reglas de negocio
-
-- **Disponibilidad**: una cabaña está ocupada si existe una reserva `Señada` o `Pagada`
-  que se solape. Dos rangos se solapan si `checkIn1 < checkOut2 && checkOut1 > checkIn2`.
-- **Seña**: opcional. `montoSena = montoTotal * (porcentajeSena / 100)`, siempre calculada
-  en el backend — el frontend nunca la manda.
-- **Estado `Pagada`**: automático, cuando la suma de pagos alcanza el `montoTotal`.
-- **Estado `Finalizada`**: automático, cuando el check-out ya pasó.
-- **Estadísticas**: la ocupación no cuenta las reservas canceladas; lo que se les
-  cobró sí se factura (de una cancelada se factura solo eso). Todo se asigna al
-  mes de la estadía (el del check-in): una reserva del 23/01 de $250.000 con una
-  seña de $100.000 cobrada el 10/12 factura $250.000 en enero ($100.000 cobrado,
-  $150.000 pendiente) y no suma nada en diciembre. El cobro conserva su fecha
-  (10/12), que se ve en la reserva y en el detalle del informe. El informe da
-  `facturadoDelMes`, `cobradoDelMes` y `pendienteDelMes`, lo mismo `porCabana`
-  (las cabañas siempre suman el total) y `reservasDelMes` con sus cobros.
-- Toda reserva tiene exactamente un titular.
+`GET /api/estadisticas` devuelve `facturadoDelMes`, `cobradoDelMes` y `pendienteDelMes`,
+lo mismo repartido en `porCabana` y `reservasDelMes` con los cobros de cada reserva.
 
 ## Scripts destructivos
 

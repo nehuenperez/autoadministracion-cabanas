@@ -1,4 +1,5 @@
 import { formatearMonto } from './montos.js';
+import { NEGOCIO } from '../config/negocio.js';
 
 /**
  * wa.me necesita el número en formato internacional, sin "+" ni espacios:
@@ -59,10 +60,10 @@ function mensajeDeBienvenida({ nombre, cabana, saldo = 0 }) {
   const saludo = conMayuscula(nombre);
   return [
     `Hola${saludo ? ` ${saludo}` : ''} 😊`,
-    '¡Los esperamos pronto en Aroma del Potrero 🌿!',
+    `¡Los esperamos pronto en ${NEGOCIO.nombre} 🌿!`,
     `Les recordamos algunos detalles previos a su llegada${cabana ? `: reserva por cabaña ${cabana}` : ':'}`,
     saldo > 0 ? `💰 Saldo pendiente a abonar: ${formatearMonto(saldo)}` : null,
-    '🕒 Check-in: a partir de las 14:00 hs',
+    `🕒 Check-in: a partir de las ${NEGOCIO.horaCheckIn} hs`,
     '⏰ Les pedimos que nos informen en el día de mañana si tienen un horario estimado de llegada para coordinar el ingreso.',
     '🏊 Uso de pileta:',
     'Recuerden traer sus toallones para el uso de la mini piscina climatizada.',
@@ -74,8 +75,8 @@ function mensajeDeBienvenida({ nombre, cabana, saldo = 0 }) {
     '',
     'Ante cualquier consulta, quedamos a disposición.',
     '¡Buen viaje y los esperamos! ✨',
-    'Natalia',
-    'Aroma del Potrero – Potrero de los Funes',
+    NEGOCIO.firma,
+    `${NEGOCIO.nombre} – ${NEGOCIO.localidad}`,
   ]
     .filter((renglon) => renglon !== null)
     .join('\n');

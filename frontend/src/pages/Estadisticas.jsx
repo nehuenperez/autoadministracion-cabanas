@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { ESTADOS } from '../utils/estados.js';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { obtenerEstadisticas } from '../services/estadisticas.service.js';
@@ -13,11 +14,11 @@ import Aviso from '../components/comunes/Aviso.jsx';
 import Cargando from '../components/comunes/Cargando.jsx';
 
 // El nombre que ve la usuaria para cada estado de la base
-const ESTADOS = {
-  Señada: { texto: 'Señadas', barra: 'bg-sky-500' },
-  Pagada: { texto: 'Pagadas', barra: 'bg-emerald-500' },
-  Finalizada: { texto: 'Finalizadas', barra: 'bg-slate-400' },
-  Abortada: { texto: 'Canceladas', barra: 'bg-orange-400' },
+const VISTA_DE_ESTADOS = {
+  [ESTADOS.SENADA]: { texto: 'Señadas', barra: 'bg-sky-500' },
+  [ESTADOS.PAGADA]: { texto: 'Pagadas', barra: 'bg-emerald-500' },
+  [ESTADOS.FINALIZADA]: { texto: 'Finalizadas', barra: 'bg-slate-400' },
+  [ESTADOS.CANCELADA]: { texto: 'Canceladas', barra: 'bg-orange-400' },
 };
 
 function Barra({ porcentaje, color = 'bg-slate-900' }) {
@@ -72,7 +73,7 @@ function ReservaDelMes({ reserva }) {
           </div>
           <p className="text-slate-500">
             {formatearRango(fechaCheckIn, fechaCheckOut)}
-            {estado === 'Abortada' && <span className="text-orange-700"> · Cancelada, se factura lo cobrado</span>}
+            {estado === ESTADOS.CANCELADA && <span className="text-orange-700"> · Cancelada, se factura lo cobrado</span>}
           </p>
           {cobros.length > 0 && (
             <ul className="space-y-0.5">
@@ -184,10 +185,10 @@ function Informe({ datos }) {
           {Object.entries(reservasPorEstado).map(([estado, cantidad]) => (
             <li key={estado} className="space-y-1.5">
               <div className="flex justify-between items-baseline text-[15px]">
-                <span className="text-slate-700">{ESTADOS[estado]?.texto ?? estado}</span>
+                <span className="text-slate-700">{VISTA_DE_ESTADOS[estado]?.texto ?? estado}</span>
                 <span className="font-semibold text-slate-900 tabular-nums">{cantidad}</span>
               </div>
-              <Barra porcentaje={(cantidad / maxEstado) * 100} color={ESTADOS[estado]?.barra} />
+              <Barra porcentaje={(cantidad / maxEstado) * 100} color={VISTA_DE_ESTADOS[estado]?.barra} />
             </li>
           ))}
         </ul>

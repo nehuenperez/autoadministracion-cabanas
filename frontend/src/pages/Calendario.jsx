@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { listarCabanas, listarReservas, listarReservasHistoricas } from '../services/reservas.service.js';
 import { useDatos } from '../hooks/useDatos.js';
 import { formatearDia, hoyISO } from '../utils/fechas.js';
+import { NEGOCIO } from '../config/negocio.js';
 import Pantalla from '../components/layout/Pantalla.jsx';
 import Encabezado from '../components/layout/Encabezado.jsx';
 import Cargando from '../components/comunes/Cargando.jsx';
@@ -28,7 +29,7 @@ export default function Calendario() {
   if (cargando) return <Cargando texto="Cargando reservas…" />;
 
   return (
-    <Pantalla conNavegacion encabezado={<Encabezado titulo="Aroma del Potrero" subtitulo={formatearDia(hoy)} />}>
+    <Pantalla conNavegacion encabezado={<Encabezado titulo={NEGOCIO.nombre} subtitulo={formatearDia(hoy)} />}>
       {error ? (
         <Aviso>No se pudieron cargar las reservas. Revisá la conexión y volvé a abrir la app.</Aviso>
       ) : (

@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { ESTADOS } from '../utils/estados.js';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { abortarReserva, editarReserva, obtenerReservaPorId } from '../services/reservas.service.js';
 import { eliminarPago, registrarPago } from '../services/pagos.service.js';
@@ -71,7 +72,7 @@ export default function DetalleReserva() {
   const titular = titularDe(reserva);
   const semaforo = semaforoDe(reserva);
   const pagos = [...(reserva.Pagos ?? [])].sort(porFecha);
-  const activa = reserva.estado !== 'Abortada' && reserva.estado !== 'Finalizada';
+  const activa = reserva.estado !== ESTADOS.CANCELADA && reserva.estado !== ESTADOS.FINALIZADA;
 
   // Suma los huéspedes a los que ya estaban (el backend reemplaza la lista entera).
   // Cada uno se crea o actualiza por DNI; si ya estaba vinculado, sólo cambia su rol.

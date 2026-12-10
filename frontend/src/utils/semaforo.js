@@ -1,4 +1,5 @@
 import { diasEntre, hoyISO } from './fechas.js';
+import { ESTADOS } from './estados.js';
 import { saldoPendiente, totalCobrado } from './reservas.js';
 
 /**
@@ -15,8 +16,8 @@ import { saldoPendiente, totalCobrado } from './reservas.js';
  *   Si no                  → celeste (tranquilidad)
  */
 function semaforoDe(reserva, hoy = hoyISO()) {
-  if (reserva.estado === 'Abortada') return { clave: 'abortada', etiqueta: 'Cancelada' };
-  if (reserva.estado === 'Finalizada') return { clave: 'finalizada', etiqueta: 'Finalizada' };
+  if (reserva.estado === ESTADOS.CANCELADA) return { clave: 'abortada', etiqueta: 'Cancelada' };
+  if (reserva.estado === ESTADOS.FINALIZADA) return { clave: 'finalizada', etiqueta: 'Finalizada' };
   if (saldoPendiente(reserva) <= 0) return { clave: 'pagada', etiqueta: 'Pagada' };
   if (totalCobrado(reserva) === 0) return { clave: 'sinSena', etiqueta: 'Sin seña' };
 

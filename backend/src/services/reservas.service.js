@@ -3,6 +3,7 @@ import { Reserva, Cabana, Pago, Huesped } from '../models/index.js';
 import { sincronizarEstadoConSaldo } from './pagos.service.js';
 import { fechaDeHoy } from '../utils/fechas.js';
 import { saldoPendiente } from '../utils/saldo.js';
+import { ESTADOS } from '../utils/estados.js';
 
 class ReservaError extends Error {
   constructor(mensaje, status) {
@@ -12,7 +13,7 @@ class ReservaError extends Error {
 }
 
 // Estados que efectivamente "ocupan" una cabaña en el calendario
-const ESTADOS_QUE_BLOQUEAN = ['Señada', 'Pagada'];
+const ESTADOS_QUE_BLOQUEAN = [ESTADOS.SENADA, ESTADOS.PAGADA];
 
 /**
  * Chequea si una cabaña está disponible para un rango de fechas dado.
@@ -76,7 +77,7 @@ async function crearReserva(datos) {
     montoTotal,
     porcentajeSena: porcentajeSena || 0,
     montoSena,
-    estado: 'Señada',
+    estado: ESTADOS.SENADA,
   });
 
   return reserva;
@@ -133,7 +134,7 @@ async function abortarReserva(id) {
     throw new ReservaError('La reserva no existe', 404);
   }
 
-  await reserva.update({ estado: 'Abortada' });
+  await reserva.update({ estado: ESTADOS.CANCELADA });
   return reserva;
 }
 
@@ -143,7 +144,7 @@ async function abortarReserva(id) {
  */
 function calcularEstadoActual(reserva, hoy = fechaDeHoy()) {
   if (ESTADOS_QUE_BLOQUEAN.includes(reserva.estado) && reserva.fechaCheckOut < hoy) {
-    return 'Finalizada';
+    return ESTADOS.FINALIZADA;
   }
   return reserva.estado;
 }
@@ -155,7 +156,7 @@ function calcularEstadoActual(reserva, hoy = fechaDeHoy()) {
  */
 async function actualizarEstadosVencidos() {
   await Reserva.update(
-    { estado: 'Finalizada' },
+    { estado: ESTADOS.FINALIZADA },
     {
       where: {
         estado: { [Op.in]: ESTADOS_QUE_BLOQUEAN },
@@ -185,7 +186,7 @@ async function listarReservasActivas() {
 async function listarReservasHistoricas() {
   await actualizarEstadosVencidos();
   const reservas = await Reserva.findAll({
-    where: { estado: { [Op.in]: ['Finalizada', 'Abortada'] } },
+    where: { estado: { [Op.in]: [ESTADOS.FINALIZADA, ESTADOS.CANCELADA] } },
     include: INCLUIR_TODO,
     order: [['fechaCheckIn', 'DESC']],
   });

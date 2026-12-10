@@ -1,4 +1,5 @@
 import { DataTypes } from 'sequelize';
+import { ESTADOS, TODOS_LOS_ESTADOS } from '../utils/estados.js';
 import sequelize from '../config/database.js';
 
 const Reserva = sequelize.define('Reserva', {
@@ -30,9 +31,9 @@ const Reserva = sequelize.define('Reserva', {
     defaultValue: 0,
   },
   estado: {
-    type: DataTypes.ENUM('Señada', 'Pagada', 'Finalizada', 'Abortada'),
+    type: DataTypes.ENUM(...TODOS_LOS_ESTADOS),
     allowNull: false,
-    defaultValue: 'Señada',
+    defaultValue: ESTADOS.SENADA,
   },
 }, {
   tableName: 'reservas',
